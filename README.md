@@ -31,3 +31,6 @@ type Event* = tuple[name:string, handlers:seq[Handler]]
 type EventEmitter* = ref object  
     events: seq[Event]  
 ```
+
+## contributing
+Feel free to open issues or submit pull requests.

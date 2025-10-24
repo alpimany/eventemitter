@@ -1,12 +1,14 @@
 type 
-  Args* = ref object of RootObj # ...args
-  Handler* = proc (args: Args) {.closure.} # callback function type
-  Event* = tuple[name:string, handlers:seq[Handler]] # key value pair
+  Args* = ref object of RootObj
+  Handler* = proc (args: Args) {.closure.}
+  Event* = tuple[name:string, handlers:seq[Handler]]
   EventEmitter* = ref object
-    events: seq[Event] # will use sequence as fixed size array
+    events: seq[Event]
+
 proc createEventEmitter*(): EventEmitter = 
   result.new
   result.events = @[]
+
 method on*(this: EventEmitter, name: string, handler: Handler): void {.base.} = 
   var event: Event = (name: name, handlers: @[])
   var id: int = -1
@@ -17,6 +19,7 @@ method on*(this: EventEmitter, name: string, handler: Handler): void {.base.} =
   event.handlers.add(handler)
   if id == -1: this.events.add(event)
   else: this.events[id] = event
+
 method once*(this:EventEmitter, name:string, handler:Handler): void {.base.} =
   var id: Natural = 0
   for i in 0..high(this.events):
@@ -27,11 +30,13 @@ method once*(this:EventEmitter, name:string, handler:Handler): void {.base.} =
     for i in 0..high(this.events):
       if this.events[i].name == name:
         this.events[i].handlers.del(id)
+
 method emit*(this:EventEmitter, name:string, args:Args): void {.base.} =
   for i in 0..high(this.events):
     if this.events[i].name == name:
       for x in 0..high(this.events[i].handlers): 
         this.events[i].handlers[x](args)
+
 when isMainModule:
   block:
     type ReadyArgs = ref object of Args
